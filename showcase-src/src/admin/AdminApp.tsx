@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import bundled from "../content/site.json";
+import { TrackingApp } from "./Tracking";
 import {
   clearToken,
   contentAt,
@@ -100,6 +101,17 @@ export function AdminApp() {
     }
   };
 
+  const [tracking, setTracking] = useState(() => /^#\/?(tracking|sites|visits|hosting)/.test(location.hash));
+  useEffect(() => {
+    const onHash = () => setTracking(/^#\/?(tracking|sites|visits|hosting)/.test(location.hash));
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  const openTracking = () => { location.hash = "#/tracking"; setTracking(true); };
+  const closeTracking = () => { window.history.replaceState(null, "", location.pathname + location.search); setTracking(false); };
+
+  if (tracking) return <TrackingApp onBack={closeTracking} />;
+
   if (!login) {
     return (
       <main className="mx-auto min-h-screen max-w-lg bg-[#f7f3ec] px-4 py-16 text-[#1c1612]">
@@ -124,6 +136,9 @@ export function AdminApp() {
             {busy ? "Checking…" : "Sign in"}
           </button>
         </form>
+        <button type="button" onClick={openTracking} className="mt-4 w-full rounded-full bg-white py-3 text-sm font-semibold text-[#9a3412] ring-1 ring-[#e7dfd4]">
+          TOP Consulting tracking →
+        </button>
         {error && <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-sm text-[#9a3412] ring-1 ring-[#e7dfd4]">{error}</p>}
       </main>
     );
@@ -148,6 +163,9 @@ export function AdminApp() {
       </header>
       <div className="mx-auto grid max-w-6xl gap-4 px-4 py-4 lg:grid-cols-[220px_1fr]">
         <nav className="flex gap-2 overflow-x-auto lg:flex-col">
+            <button type="button" onClick={openTracking} className="rounded-full bg-white px-3 py-2 text-left text-sm font-semibold text-[#9a3412] ring-1 ring-[#e7dfd4]">
+              TOP tracking
+            </button>
           {(["overview", "brand", "demos", "categories", "services", "contact"] as Tab[]).map((item) => (
             <button key={item} type="button" onClick={() => setTab(item)} className={`rounded-full px-3 py-2 text-left text-sm capitalize ${tab === item ? "bg-[#1c1612] text-white" : "bg-white ring-1 ring-[#e7dfd4]"}`}>
               {item}
