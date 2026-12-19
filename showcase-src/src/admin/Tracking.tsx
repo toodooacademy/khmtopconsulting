@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import data from "./tracker-sites.json";
 import { HostingPanel } from "./Hosting";
+import { LockButton } from "./PinGate";
 
 type Site = (typeof data.sites)[number];
 
@@ -60,6 +61,7 @@ export function TrackingApp({ embedded = false, onBack }: { embedded?: boolean; 
         <div className="flex flex-wrap gap-2">
           <a href={BASE} className="rounded-full bg-white px-3 py-2 text-sm ring-1 ring-[#e7dfd4]">Live site</a>
           {onBack && <button type="button" onClick={onBack} className="rounded-full px-3 py-2 text-sm">← Admin</button>}
+          <LockButton />
         </div>
       </header>
       {body}

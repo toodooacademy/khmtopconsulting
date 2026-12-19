@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import bundled from "../content/site.json";
 import { TrackingApp } from "./Tracking";
+import { LockButton } from "./PinGate";
 import {
   clearToken,
   contentAt,
@@ -136,6 +137,7 @@ export function AdminApp() {
             {busy ? "Checking…" : "Sign in"}
           </button>
         </form>
+        <LockButton className="mt-3 w-full !py-3" />
         <button type="button" onClick={openTracking} className="mt-4 w-full rounded-full bg-white py-3 text-sm font-semibold text-[#9a3412] ring-1 ring-[#e7dfd4]">
           TOP Consulting tracking →
         </button>
@@ -159,6 +161,7 @@ export function AdminApp() {
           <button type="button" onClick={() => { clearToken(); setLogin(""); setToken(""); }} className="rounded-full px-3 py-2 text-sm">
             Log out
           </button>
+          <LockButton />
         </div>
       </header>
       <div className="mx-auto grid max-w-6xl gap-4 px-4 py-4 lg:grid-cols-[220px_1fr]">
