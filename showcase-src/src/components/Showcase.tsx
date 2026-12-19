@@ -10,6 +10,12 @@ import { HeroScrollPreview } from "./HeroScroll";
 
 const spring = { type: "spring" as const, stiffness: 280, damping: 32, mass: 0.85 };
 
+// Portrait phone thumbnail: true 390x844 phone proportions, capped so it stays
+// a readable, centered mobile view on phones, tablets and desktop columns.
+const phoneCardWidth = "mx-auto w-[min(100%,300px)] sm:w-[min(100%,320px)]";
+const phoneCardBox = `${phoneCardWidth} aspect-[390/844]`;
+const phoneCardRadius = 40;
+
 type Filter = "all" | Category;
 type Origin = "stage" | "strip";
 
@@ -182,10 +188,17 @@ export function Showcase() {
       <ul className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {items.map((demo) => {
           const handoff = anchor?.origin === "strip" && anchor.id === demo.id && !!openId;
+          // Phone demos get a portrait card cropped tightly to the phone mockup
+          // (no wide dark 16:9 backdrop with empty side space).
+          const phoneCard = demo.frame === "phone";
           return (
-            <li key={demo.id} data-demo={demo.id} className="min-w-0">
+            <li key={demo.id} data-demo={demo.id} data-phone-card={phoneCard ? "" : undefined} className="flex min-w-0 flex-col">
               {handoff ? (
-                <div className="aspect-video w-full rounded-[18px] bg-[#f3efe8] shadow-sm ring-1 ring-[#e7dfd4]" />
+                phoneCard ? (
+                  <div className={cx(phoneCardBox, "bg-[#f3efe8] ring-1 ring-[#e7dfd4]")} />
+                ) : (
+                  <div className="aspect-video w-full rounded-[18px] bg-[#f3efe8] shadow-sm ring-1 ring-[#e7dfd4]" />
+                )
               ) : (
                 <motion.div
                   layoutId={`strip-${demo.id}`}
@@ -199,17 +212,24 @@ export function Showcase() {
                       openDemo(demo.id, "strip");
                     }
                   }}
-                  className="aspect-video w-full cursor-pointer overflow-hidden bg-white shadow-sm ring-1 ring-[#e7dfd4]"
-                  style={{ borderRadius: 18 }}
+                  className={
+                    phoneCard
+                      ? cx(phoneCardBox, "cursor-pointer overflow-hidden bg-transparent shadow-[0_18px_40px_rgba(60,40,20,0.20)]")
+                      : "aspect-video w-full cursor-pointer overflow-hidden bg-white shadow-sm ring-1 ring-[#e7dfd4]"
+                  }
+                  style={{ borderRadius: phoneCard ? phoneCardRadius : 18 }}
                   transition={spring}
                 >
-                  <DemoViewport demo={demo} interactive={false} />
+                  <DemoViewport demo={demo} interactive={false} cropPhone={phoneCard} />
                 </motion.div>
               )}
               <button
                 type="button"
                 onClick={() => openDemo(demo.id, "strip")}
-                className="mt-1.5 flex w-full min-w-0 items-center text-left text-xs text-[#5c534c]"
+                className={cx(
+                  "mt-1.5 flex min-w-0 items-center text-left text-xs text-[#5c534c]",
+                  phoneCard ? cx(phoneCardWidth, "justify-center") : "w-full",
+                )}
               >
                 <span className="mr-1.5 shrink-0 rounded-full bg-[#f8ebe3] px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-[#9a3412]">
                   {demo.platform}

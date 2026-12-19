@@ -6,9 +6,13 @@ import { DemoBoundary } from "./DemoBoundary";
 export function DemoViewport({
   demo,
   interactive,
+  cropPhone = false,
 }: {
   demo: DemoDef;
   interactive: boolean;
+  // Grid thumbnails: the card itself is the portrait phone, so drop the dark
+  // backdrop and let the phone frame fill the card edge to edge.
+  cropPhone?: boolean;
 }) {
   const Screen = demo.Component;
   const live = demo.kind === "client" && !!demo.liveUrl;
@@ -43,6 +47,14 @@ export function DemoViewport({
         <div className="h-full max-h-full w-full">
           <TabletFrame>{stage}</TabletFrame>
         </div>
+      </div>
+    );
+  }
+
+  if (cropPhone) {
+    return (
+      <div className="h-full w-full bg-transparent">
+        <PhoneFrame>{stage}</PhoneFrame>
       </div>
     );
   }
