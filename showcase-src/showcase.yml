@@ -1,0 +1,41 @@
+name: Publish showcase
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "showcase-src/**"
+      - ".github/workflows/showcase.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: showcase-src/package-lock.json
+      - name: Build
+        working-directory: showcase-src
+        run: npm ci && VITE_BASE=/app-trailers/showcase/ npm run build
+      - name: Replace the published folder
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf showcase
+          mkdir -p showcase
+          cp -a showcase-src/dist/. showcase/
+          git add showcase
+          if git diff --staged --quiet; then
+            echo "No site changes"
+          else
+            git commit -m "Publish the KHM Top Consulting showcase"
+            git push origin HEAD:main
+          fi
